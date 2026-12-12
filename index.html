@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="config.js"></script>
+<meta name="theme-color" content="#1F2F4D"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Job Hub">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Job Search Hub</title>
+<meta name="claude:search" content="A responsive job search tracker and weekly planner web app. Add job applications as cards, pick status and resume from dropdowns, see follow-up reminders, a dashboard with counts and progress bars, and a weekly plan with goals and ticks. Works on phone, tablet and desktop; data is saved in the browser.">
+<style>
+:root{--bg:#F3F6FB;--card:#fff;--fg:#263043;--mut:#7C8798;--line:#DAE1EB;--navy:#1F2F4D;--navyfg:#fff;--gold:#E0A458;--soft:#E3EAF4;--warn:#B8741A;--in:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1420;--card:#172033;--fg:#E7ECF5;--mut:#98A3B8;--line:#27324A;--navy:#E0A458;--navyfg:#1F2F4D;--soft:#22304A;--warn:#F0B866;--in:#0E1420}}
+:root[data-theme="dark"]{--bg:#0E1420;--card:#172033;--fg:#E7ECF5;--mut:#98A3B8;--line:#27324A;--navy:#E0A458;--navyfg:#1F2F4D;--soft:#22304A;--warn:#F0B866;--in:#0E1420}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Arial,Helvetica,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+header{max-width:1100px;margin:0 auto;padding:18px 16px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:22px;color:var(--navy)}h1 small{display:block;font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}
+nav{display:flex;gap:6px}
+nav button{border:0;background:var(--soft);color:var(--fg);padding:8px 14px;border-radius:99px;font:700 12px Arial,sans-serif;cursor:pointer}
+nav button.on{background:var(--navy);color:var(--navyfg)}nav button i{font-style:normal;margin-right:5px}
+@media (max-width:699px){nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));justify-content:space-around}
+nav button{background:none;flex:1;border-radius:10px;padding:6px 0;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px}nav button i{margin:0;font-size:17px}nav button.on{background:var(--soft);color:var(--fg)}}
+main{max-width:1100px;margin:0 auto;padding:10px 16px}
+h2{font-size:12px;letter-spacing:.6px;color:var(--navy);margin:20px 0 8px;text-transform:uppercase}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.kpi{background:var(--card);border-top:3px solid var(--gold);border-radius:8px;padding:10px 12px}
+.kpi small{display:block;font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--mut);text-transform:uppercase}
+.kpi b{font-size:28px;color:var(--navy)}.kpi.w b{color:var(--warn)}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.panel{background:var(--card);border-radius:10px;padding:6px 14px 12px}
+.bar{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:12px}.bar span{width:110px;flex:none}
+.bar div{flex:1;height:11px;border-radius:6px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--navy);border-radius:6px;transition:width .6s}.bar u{width:34px;text-align:right;text-decoration:none;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.tools input{flex:1;min-width:140px}
+.btn{border:0;background:var(--navy);color:var(--navyfg);font:700 13px Arial,sans-serif;padding:9px 16px;border-radius:99px;cursor:pointer}
+.btn.l{background:var(--soft);color:var(--fg)}.btn.d{background:#B5483A;color:#fff}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.job{background:var(--card);border-left:4px solid var(--gold);border-radius:10px;padding:11px 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ttl{cursor:pointer}.ttl b{display:block;font-size:15px}.ttl span{font-size:12px;color:var(--mut)}
+.chip{font:700 11px Arial,sans-serif;padding:5px 9px;border-radius:99px;border:0;white-space:nowrap}
+select.chip{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:9px;text-align:center}
+.b{background:#DCE8F7;color:#27598F}.y{background:#FBEFD5;color:#8A5A12}.gr{background:#D6EBDD;color:#23643B}.r{background:#F5DDD6;color:#9A3E2A}.g{background:#E9EDF2;color:#5E6A7C}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:11px}
+.meta>*{background:var(--soft);border-radius:7px;padding:4px 8px;color:var(--fg);text-decoration:none}
+.meta a{color:var(--navy);font-weight:700}.meta .w{background:#FBEBCB;color:#8A5A12;font-weight:700}
+.note{margin:8px 0 0;font-size:12px;color:var(--mut)}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.day{display:grid;grid-template-columns:62px 1fr 64px 64px 30px;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.day b{font-size:13px}.day small{display:block;color:var(--mut);font-weight:400;font-size:10px}
+.day input[type=number]{width:100%;padding:6px}.day input[type=checkbox]{width:22px;height:22px;accent-color:var(--navy)}
+.dh{display:grid;grid-template-columns:62px 1fr 64px 64px 30px;gap:8px;font-size:10px;color:var(--mut);padding:0 10px;text-transform:uppercase}
+@media (max-width:520px){.day,.dh{grid-template-columns:50px 1fr 50px 50px 26px;gap:5px}}
+.goals{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:6px}.goals label{font-size:11px;color:var(--mut);display:grid;gap:3px}
+#md{position:fixed;inset:0;background:rgba(10,15,25,.6);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#md.on{display:flex}
+#md form{background:var(--card);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){#md{align-items:center}#md form{border-radius:16px}}
+form .f{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:480px){form .f{grid-template-columns:1fr}}
+form label{font-size:11px;color:var(--mut);display:grid;gap:3px}form .full{grid-column:1/-1}
+.row{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
+textarea{width:100%;min-height:90px}.ck{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;font-size:12px}.ck label{display:flex;gap:7px;align-items:center}.ck input{width:18px;height:18px;accent-color:var(--navy);padding:0}
+#ts{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--navy);color:var(--navyfg);padding:10px 16px;border-radius:99px;font:700 12px Arial,sans-serif;opacity:0;transition:.3s;z-index:80;pointer-events:none;max-width:90vw;text-align:center}#ts.on{opacity:1;transform:translate(-50%,0)}
+#vw{position:fixed;inset:0;background:var(--bg);z-index:70;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#vw.on{display:flex}.vh{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.vh b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy)}.vh a{color:var(--navy);font-weight:700;font-size:12px}#vf{flex:1;border:0;width:100%;background:#fff}
+.rr{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:grid;gap:8px}.rr small{display:block;color:var(--mut);font-size:11px;margin-top:2px}.rb{display:flex;gap:6px;flex-wrap:wrap}.rb .btn{padding:7px 12px;font-size:12px}.rr .lk{width:100%}
+.bn{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--soft);border-radius:10px;padding:9px 12px;margin:2px 0 12px;font-size:12px}.bn .btn{padding:7px 14px;font-size:12px}
+</style></head><body>
+<header><h1>📋 Job Search Hub<small>Track every application. Plan every week.</small></h1>
+<nav id="nav"><button data-v="dashboard"><i>📊</i>Dashboard</button><button data-v="tracker"><i>📋</i>Tracker</button><button data-v="planner"><i>🗓</i>Planner</button><button data-v="interviews"><i>🎤</i>Interviews</button><button data-v="network"><i>🤝</i>Network</button><button data-v="setup"><i>⚙️</i>Setup</button></nav></header>
+<main id="main"></main>
+<footer style="max-width:1100px;margin:10px auto 0;padding:0 16px;font-size:11px;color:var(--mut)">Job Search Hub · Your data stays on your device · Personal-use licence</footer>
+<div id="md"><form id="fm"></form></div>
+<div id="vw"><div class="vh"><b id="vn"></b><a id="vo" target="_blank" rel="noopener">Open in new tab ↗</a><button class="btn l" data-a="closev">Close</button></div><iframe id="vf" title="Resume"></iframe></div>
+<div id="ts"></div>
+<script>
+const VS=["dashboard","tracker","planner","interviews","network","setup"],ST=["To Apply","Applied","Interview Scheduled","Interviewed","Offer Received","Rejected","Withdrawn"],
+SRC=["LinkedIn","Indeed","Naukri","Company Website","Referral","Job Fair","Other"],
+CL={"To Apply":"g","Applied":"b","Interview Scheduled":"y","Interviewed":"y","Offer Received":"gr","Rejected":"r","Withdrawn":"g"},
+K="jobhub-v1",$=s=>document.querySelector(s);
+const D0=()=>{const d=new Date();d.setHours(0,0,0,0);return d},
+pd=s=>{if(!s)return null;const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)},
+iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),
+add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},
+fm=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}),
+diff=(a,b)=>Math.round((a-b)/864e5),
+mon=d=>add(d,-((d.getDay()+6)%7)),
+esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
+safe=u=>/^https?:\/\//i.test(u||"")?u:"";
+const uid=()=>Math.random().toString(36).slice(2);
+const blankWk=()=>({s:iso(mon(D0())),ga:10,go:5,d:Array.from({length:7},()=>({t:"",a:"",o:"",x:0})),r:""});
+let S=(()=>{try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.jobs)return v}catch(e){}return{jobs:[],resumes:[],days:7,wk:blankWk(),prep:[],net:[]}})();
+S.prep=S.prep||[];S.net=S.net||[];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let V="dashboard",q="",fl="";
+function sample(){if(S.demo){toast("Sample data is already loaded");return}
+const t=D0(),a=n=>iso(add(t,-n)),RS=["Resume_General_v1.pdf","Resume_Marketing_v2.pdf","Resume_Tech_v1.pdf"];
+RS.forEach(n=>{if(!S.resumes.find(r=>r.n==n))S.resumes.push({n,l:"https://drive.google.com/",demo:1})});
+const J=(co,ti,st,ap,rs,sr,o={})=>({id:uid(),demo:1,co,ti,st,ap,rs,sr,lk:"",iv:"",rd:"",ct:"",nt:"",...o});
+S.jobs=[J("Northwind Studio","Marketing Executive","Applied",a(7),RS[1],"LinkedIn",{ct:"Priya Nair (HR)"}),
+J("BrightPath Edu","Content Writer","Interview Scheduled",a(3),RS[0],"Indeed",{iv:iso(add(t,5)),nt:"HR round, 11 am"}),
+J("CloudNest","Data Analyst","Interviewed",a(9),RS[2],"Naukri",{iv:a(2),rd:"3",nt:"Waiting for technical feedback"}),
+J("Lumen Labs","UX Designer","Offer Received",a(15),RS[0],"Referral",{nt:"Offer 8 LPA – reply by Friday"}),
+J("Orbit Retail","HR Associate","Rejected",a(17),RS[0],"Company Website"),
+J("Pixel & Co","Graphic Designer","Applied",a(2),RS[1],"LinkedIn"),
+J("Finverse","Business Analyst","Interview Scheduled",a(6),RS[2],"LinkedIn",{iv:iso(add(t,3)),ct:"Rohit Das"}),
+J("Skyline Realty","Sales Coordinator","Applied",a(11),RS[0],"Job Fair"),
+J("Nova Health","Operations Associate","To Apply","",RS[0],"Indeed",{nt:"Deadline Friday"}),...S.jobs];
+const blank=S.wk.d.every(x=>!x.t&&!x.a&&!x.o&&!x.x)&&!S.wk.r;
+if(blank){const w=blankWk();w.d=[["Apply to 3 roles · update resume",3,2,1],["Message 2 recruiters",2,3,1],["SQL practice 1 hr · apply to 2 roles",2,1,1],["Interview prep: CloudNest",1,1,0],["",0,0,0],["",0,0,0],["Rest day 🌿",0,0,0]].map(r=>({t:r[0],a:r[1]||"",o:r[2]||"",x:r[3]}));
+w.r="Landed 2 interviews. Follow-ups helped me feel in control.";S.wkBak=S.wk;S.wk=w}
+S.prep=[{co:"CloudNest",ro:"Data Analyst",dt:a(2),rd:"Technical",md:"Online",c1:1,c2:1,c3:1,c4:1,nt:"Asked about SQL window functions."},
+{co:"BrightPath Edu",ro:"Content Writer",dt:a(-5),rd:"HR Screen",md:"Online",c1:1,c2:1,c3:0,c4:0,nt:"Ask about the content calendar and team size."},
+{co:"Finverse",ro:"Business Analyst",dt:a(-3),rd:"Managerial",md:"In-person",c1:1,c2:0,c3:0,c4:0,nt:"Carry a printed resume. Revise case studies."}].map(x=>({id:uid(),demo:1,...x})).concat(S.prep);
+S.net=[{nm:"Arjun Menon",rl:"Recruiter, Northwind Studio",pf:"LinkedIn",dc:a(2),fu:a(-5),st:"Messaged",nt:"Met at a career meetup."},
+{nm:"Sneha Iyer",rl:"Hiring Manager, Lumen Labs",pf:"Referral",dc:a(16),fu:a(9),st:"Referred",nt:"Referred me for the UX role."},
+{nm:"Rohit Das",rl:"Talent Partner, Finverse",pf:"Email",dc:a(5),fu:a(1),st:"Messaged",nt:"Send a short follow-up."},
+{nm:"Meera Joseph",rl:"Alumna, CloudNest",pf:"LinkedIn",dc:a(7),fu:a(0),st:"Messaged",nt:"Ask about interview feedback."},
+{nm:"Dev Patel",rl:"Mentor",pf:"Event",dc:a(1),fu:a(-6),st:"To Contact",nt:"Request a mock interview."}].map(x=>({id:uid(),demo:1,...x})).concat(S.net);
+S.demo=1;save();toast("Sample data loaded ✓")}
+function unsample(){S.jobs=S.jobs.filter(x=>!x.demo);S.prep=S.prep.filter(x=>!x.demo);S.net=S.net.filter(x=>!x.demo);
+const used=new Set(S.jobs.map(j=>j.rs));S.resumes=S.resumes.filter(r=>!(r.demo&&!used.has(r.n)));
+if(S.wkBak){S.wk=S.wkBak;delete S.wkBak}S.demo=0;save();toast("Sample data removed ✓")}
+function remind(j){if(!j.ap||["To Apply","Offer Received","Rejected","Withdrawn"].includes(j.st))return null;
+const n=diff(add(pd(j.ap),+j.rd||+S.days||7),D0());return n<=0?["Reach out now","w"]:n==1?["Tomorrow",""]:["In "+n+" days",""]}
+const count=f=>S.jobs.filter(f).length;
+const netDue=n=>n.fu&&pd(n.fu)<=D0()&&!["Replied","Referred"].includes(n.st);
+function dash(){const J=S.jobs;if(!J.length)return empty();
+const ap=count(j=>j.st!="To Apply"),t=D0(),up=J.filter(j=>j.iv&&pd(j.iv)>=t).sort((a,b)=>a.iv>b.iv?1:-1)[0],
+due=J.filter(j=>{const r=remind(j);return r&&r[1]=="w"}),
+k=(l,v,c="")=>`<div class="kpi ${c}"><small>${l}</small><b>${v}</b></div>`,
+bars=(arr,key)=>{const c=arr.map(x=>[x,count(j=>j[key]==x)]),m=Math.max(1,...c.map(x=>x[1]));return c.map(x=>`<div class="bar"><span>${esc(x[0])}</span><div><i style="width:${x[1]/m*100}%"></i></div><u>${x[1]}</u></div>`).join("")};
+return`<div class="grid">${k("Jobs listed",J.length)}${k("Applied",ap)}${k("Interviews",count(j=>j.iv))}${k("Offers",count(j=>j.st=="Offer Received"))}${k("Rejected",count(j=>j.st=="Rejected"))}${k("Reach out now",due.length,"w")}${k("Applied last 7 days",count(j=>j.ap&&diff(t,pd(j.ap))<=6&&diff(t,pd(j.ap))>=0))}${k("Next interview",up?fm(pd(up.iv)):"–")}${k("Prep interviews",S.prep.filter(p=>p.dt&&pd(p.dt)>=t).length)}${k("Follow-ups due",S.net.filter(netDue).length,"w")}</div>
+<div class="two"><div class="panel"><h2>By status</h2>${bars(ST,"st")}</div><div class="panel"><h2>By source</h2>${bars(SRC,"sr")}</div></div>
+<h2>Time to reach out ⏰</h2><div class="cards">${due.length?due.map(card).join(""):'<div class="empty">You’re all caught up 🎉</div>'}</div>`}
+function empty(){return`<div class="empty"><p style="font-size:34px;margin:0">📭</p><p>No jobs yet. Add your first application, or see the app with sample data.</p><button class="btn" data-a="add">+ Add job</button> <button class="btn l" data-a="sample">Load sample data</button></div>`}
+function card(j){const r=remind(j),rs=S.resumes.find(x=>x.n==j.rs),L=safe(rs&&rs.l),jl=safe(j.lk);
+return`<article class="job"><div class="top"><div class="ttl" data-a="edit" data-id="${j.id}"><b>${esc(j.co)}</b><span>${esc(j.ti)}</span></div>
+<select class="chip ${CL[j.st]}" data-a="st" data-id="${j.id}" aria-label="Status">${ST.map(s=>`<option${s==j.st?" selected":""}>${s}</option>`).join("")}</select></div>
+<div class="meta">${j.rs?`<span>📄 ${esc(j.rs)}</span>`:""}${rs&&rs.f?`<a href="#" data-a="openres" data-n="${esc(j.rs)}">Open PDF ↗</a>`:L?`<a href="#" data-a="openres" data-n="${esc(j.rs)}">Open ↗</a>`:""}${jl?`<a href="${esc(jl)}" target="_blank" rel="noopener">Job ↗</a>`:""}${r?`<span class="${r[1]}">⏰ ${r[0]}</span>`:""}${j.iv?`<span>🎤 Interview ${fm(pd(j.iv))}</span>`:""}${j.ct?`<span>👤 ${esc(j.ct)}</span>`:""}</div>${j.nt?`<p class="note">${esc(j.nt)}</p>`:""}</article>`}
+function list(){const s=q.toLowerCase(),L=S.jobs.filter(j=>(!fl||j.st==fl)&&(!s||(j.co+" "+j.ti).toLowerCase().includes(s)));
+return L.length?L.map(card).join(""):'<div class="empty">Nothing matches.</div>'}
+function trk(){if(!S.jobs.length)return empty();
+return`<div class="tools"><input id="q" placeholder="Search company or role" value="${esc(q)}"><select id="fl"><option value="">All statuses</option>${ST.map(s=>`<option${s==fl?" selected":""}>${s}</option>`).join("")}</select><button class="btn" data-a="add">+ Add job</button></div><div class="cards" id="list">${list()}</div>`}
+const ds=(w,i)=>add(pd(w.s),i);
+function plan(){const w=S.wk;
+return`<div class="goals"><label>Week starting (Mon)<input type="date" data-w="s" value="${esc(w.s)}"></label><label>Applications goal<input type="number" min="0" style="width:110px" data-w="ga" value="${w.ga}"></label><label>Outreach goal<input type="number" min="0" style="width:110px" data-w="go" value="${w.go}"></label></div>
+<div class="panel"><div class="bar"><span>Applications</span><div><i id="ba"></i></div><u id="ta"></u></div><div class="bar"><span>Outreach</span><div><i id="bo"></i></div><u id="to"></u></div><div class="bar"><span>Days done</span><div><i id="bd"></i></div><u id="td"></u></div></div>
+<h2>This week</h2><div class="dh"><span>Day</span><span>Top priorities</span><span>Apps</span><span>Reach</span><span>✓</span></div>
+${w.d.map((x,i)=>`<div class="day"><b>${ds(w,i).toLocaleDateString("en-GB",{weekday:"short"})}<small>${fm(ds(w,i))}</small></b><input data-p="${i}" data-f="t" placeholder="What’s the plan?" value="${esc(x.t)}"><input type="number" min="0" data-p="${i}" data-f="a" value="${esc(x.a)}"><input type="number" min="0" data-p="${i}" data-f="o" value="${esc(x.o)}"><input type="checkbox" data-p="${i}" data-f="x"${x.x?" checked":""} aria-label="Done"></div>`).join("")}
+<h2>Weekly reflection</h2><textarea data-w="r" placeholder="What went well? What will you change next week?">${esc(w.r)}</textarea>`}
+function bars(){const w=S.wk,sum=f=>w.d.reduce((a,x)=>a+(+x[f]||0),0),dn=w.d.filter(x=>x.x).length,
+set=(id,v,g,txt)=>{const p=g>0?Math.min(v/g,1):0;const b=$("#b"+id),t=$("#t"+id);if(b){b.style.width=p*100+"%";t.textContent=txt??Math.round(p*100)+"%"}};
+set("a",sum("a"),+w.ga);set("o",sum("o"),+w.go);set("d",dn,7)}
+const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open("jobhub-files",1);q.onupgradeneeded=()=>q.result.createObjectStore("pdf");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}),
+idbDo=(m,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction("pdf",m),r=fn(t.objectStore("pdf"));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})),
+idbPut=(k,v)=>idbDo("readwrite",o=>o.put(v,k)),idbGet=k=>idbDo("readonly",o=>o.get(k)),idbDel=k=>idbDo("readwrite",o=>o.delete(k)),idbClear=()=>idbDo("readwrite",o=>o.clear());
+let tt;function toast(m){const e=$("#ts");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2800)}
+async function attach(file){await idbPut(file.name,file);const r=S.resumes.find(x=>x.n==file.name);if(r)r.f=1;else S.resumes.push({n:file.name,l:"",f:1});save();return file.name}
+async function addFiles(fs){let n=0;for(const f of fs){if(f.type&&f.type!="application/pdf"&&!/\.pdf$/i.test(f.name))continue;await attach(f);n++}render();toast(n?"Resume saved ✓":"Please choose a PDF file")}
+async function replaceFile(i,f){if(!f)return;const r=S.resumes[i];await idbPut(r.n,f);r.f=1;save();render();toast("PDF updated ✓")}
+async function openRes(n){const r=S.resumes.find(x=>x.n==n);if(!r){toast("Resume not found");return}
+if(r.f){try{let b=await idbGet(n);if(b){if(b.type!="application/pdf")b=new Blob([b],{type:"application/pdf"});const u=URL.createObjectURL(b);$("#vn").textContent=n;$("#vo").href=u;$("#vf").src=u;$("#vw").classList.add("on");return}}catch(e){}toast("Couldn’t read the saved PDF. Re-attach it in Setup.");return}
+const L=safe(r.l);if(L){window.open(L,"_blank","noopener");return}toast("No PDF attached yet. Attach one in Setup or when editing the job.")}
+function closeV(){$("#vf").src="about:blank";try{URL.revokeObjectURL($("#vo").href)}catch(e){}$("#vw").classList.remove("on")}
+function resRow(r,i){return`<div class="rr"><div><b>${esc(r.n)}</b><small>${r.f?"📎 PDF saved on this device":safe(r.l)?"🔗 Link only":"No file yet"}</small></div><div class="rb">${r.f?`<button class="btn" data-a="openres" data-n="${esc(r.n)}">Open</button>`:""}<label class="btn l">${r.f?"Replace PDF":"Attach PDF"}<input type="file" accept="application/pdf" hidden data-up="${i}"></label><button class="btn l" data-a="rmres" data-i="${i}">Remove</button></div><input class="lk" data-lk="${i}" placeholder="…or paste a link instead (optional)" value="${esc(r.l)}"></div>`}
+let dip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;render()});
+addEventListener("appinstalled",()=>{dip=null;toast("App installed ✓")});
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,
+isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1),
+onWeb=()=>/^https?:$/.test(location.protocol);
+function installCard(){if(standalone())return'<p class="note">✅ You’re using the installed app.</p>';
+if(!onWeb())return'<p class="note">To install on your phone, open the app from its web link in your phone browser (Safari on iPhone, Chrome on Android). A downloaded file can’t be installed.</p>';
+if(dip)return'<button class="btn" data-a="install">📲 Install app</button>';
+if(isIOS())return'<p class="note"><b>iPhone / iPad:</b> open this page in <b>Safari</b>, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</p>';
+return'<p class="note"><b>Android:</b> in Chrome tap the <b>⋮</b> menu, then <b>Install app</b> (or <b>Add to Home screen</b>).</p>'}
+function ibar(){let h=0;try{h=localStorage.getItem("hub-ib")}catch(e){}
+if(h||standalone()||!onWeb()||!/android|iphone|ipad|ipod/i.test(navigator.userAgent))return"";
+return`<div class="bn"><span>📲 Add this app to your home screen for one-tap access.</span><span><button class="btn" data-a="${dip?"install":"goinst"}">${dip?"Install":"How?"}</button> <button class="btn l" data-a="hideib">Not now</button></span></div>`}
+if("serviceWorker" in navigator&&onWeb())addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+async function buildBackup(){const files={};for(const r of S.resumes){if(r.f){try{const b=await idbGet(r.n);if(b)files[r.n]=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch(e){}}}
+return JSON.stringify({app:"jobhub",v:1,at:new Date().toISOString(),data:S,files})}
+async function doBackup(){try{const name="JobSearchHub-backup-"+iso(D0())+".json";
+const mark=()=>{S.lastBackup=iso(D0());delete S.bkSnooze;save()};
+const prev=S.lastBackup;S.lastBackup=iso(D0());const txt=await buildBackup(),file=new File([txt],name,{type:"application/json"});
+if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Job Search Hub backup"});mark();toast("Backup ready ✓");render();return}catch(e){if(e&&e.name=="AbortError"){S.lastBackup=prev;render();return}}}
+const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);mark();toast("Backup saved to your downloads ✓");render()}catch(e){toast("Couldn’t create the backup")}}
+async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!="jobhub"||!o.data||!Array.isArray(o.data.jobs))throw 0;
+if((S.jobs.length||S.prep.length||S.net.length)&&!confirm("Restore this backup? It replaces what is currently in the app."))return;
+for(const[n,u]of Object.entries(o.files||{})){const b=await(await fetch(u)).blob();await idbPut(n,b)}
+S=o.data;S.prep=S.prep||[];S.net=S.net||[];S.resumes=S.resumes||[];S.lastBackup=iso(D0());save();render();toast("Backup restored ✓")}catch(e){toast("That file isn’t a Job Search Hub backup")}}
+function bbar(){const real=S.jobs.filter(j=>!j.demo).length;if(!real)return"";if(S.lastBackup&&diff(D0(),pd(S.lastBackup))<7)return"";if(S.bkSnooze&&diff(D0(),pd(S.bkSnooze))<3)return"";
+return`<div class="bn"><span>💾 Back up your jobs so a cleared browser never wipes them.</span><span><button class="btn" data-a="backup">Back up now</button> <button class="btn l" data-a="bklater">Later</button></span></div>`}
+function setup(){return`<div class="panel"><h2>My resumes</h2><p class="note">Upload each resume as a PDF. Then tap <b>Open PDF ↗</b> on any job card to view the exact resume you sent. Files stay on this device.</p>
+<div id="rl">${S.resumes.length?S.resumes.map(resRow).join(""):'<p class="note">No resumes yet.</p>'}</div>
+<div class="row" style="justify-content:flex-start"><label class="btn">+ Upload resume PDF<input type="file" id="up" accept="application/pdf" multiple hidden></label></div>
+<h2>Backup &amp; restore</h2><p class="note">One file with all your jobs, plans and resume PDFs. Use it to be safe, to move to a new phone, or to move from your browser into the installed app. ${S.lastBackup?"Last backup: "+fm(pd(S.lastBackup))+".":"No backup yet."}</p>
+<div class="row" style="justify-content:flex-start"><button class="btn" data-a="backup">💾 Back up now</button><label class="btn l">Restore backup<input type="file" id="rst" accept=".json,application/json" hidden></label></div>
+<h2>Install on your phone</h2>${installCard()}
+<h2>Follow-up reminder</h2><label style="font-size:12px;color:var(--mut)">Remind me to reach out after (days)<br><input type="number" min="1" max="90" id="dd" style="width:100px;margin-top:4px" value="${S.days}"></label>
+<div class="row" style="justify-content:flex-start"><button class="btn" data-a="saveset">Save setup</button>${S.demo?'<button class="btn l" data-a="unsample">Remove sample data</button>':'<button class="btn l" data-a="sample">Load sample data</button>'}<button class="btn d" data-a="clear">Clear all data</button></div></div>
+<p class="note">Your data and PDFs are saved only in this browser on this device.</p>`}
+const PR=["HR Screen","Phone","Technical","Managerial","Final","Other"],MD=["Online","In-person","Phone"],PF=["LinkedIn","Email","Referral","Event","Other"],
+NS=["To Contact","Messaged","Replied","Referred","No Reply"],NC={"To Contact":"g","Messaged":"b","Replied":"gr","Referred":"gr","No Reply":"r"},
+CKS=[["c1","Company researched"],["c2","Resume reviewed"],["c3","Questions ready"],["c4","Thank-you sent"]];
+function pcard(p){const n=CKS.filter(c=>p[c[0]]).length,dt=p.dt&&pd(p.dt),dd=dt?diff(dt,D0()):null;
+return`<article class="job"><div class="top"><div class="ttl" data-a="editp" data-id="${p.id}"><b>${esc(p.co)}</b><span>${esc(p.ro)}</span></div><span class="chip ${n==4?"gr":"y"}">${n}/4 ready</span></div>
+<div class="meta">${dt?`<span class="${dd>=0&&dd<=2?"w":""}">🎤 ${fm(dt)}${dd==0?" · today":dd==1?" · tomorrow":""}</span>`:""}${p.rd?`<span>${esc(p.rd)}</span>`:""}${p.md?`<span>${esc(p.md)}</span>`:""}</div>
+<div class="ck">${CKS.map(c=>`<label><input type="checkbox" data-a="ck" data-id="${p.id}" data-k="${c[0]}"${p[c[0]]?" checked":""}>${c[1]}</label>`).join("")}</div>${p.nt?`<p class="note">${esc(p.nt)}</p>`:""}</article>`}
+function prepV(){const L=[...S.prep].sort((a,b)=>(a.dt||"9")>(b.dt||"9")?1:-1);
+return`<div class="tools"><button class="btn" data-a="addp">+ Add interview</button></div>`+(L.length?`<div class="cards">${L.map(pcard).join("")}</div>`:'<div class="empty"><p style="font-size:34px;margin:0">🎤</p>No interviews yet. Add one to start your prep checklist.<br><br><button class="btn l" data-a="sample">Load sample data</button></div>')}
+function ncard(n){const due=netDue(n);
+return`<article class="job"><div class="top"><div class="ttl" data-a="editn" data-id="${n.id}"><b>${esc(n.nm)}</b><span>${esc(n.rl)}</span></div><select class="chip ${NC[n.st]||"g"}" data-a="ns" data-id="${n.id}" aria-label="Status">${NS.map(x=>`<option${x==n.st?" selected":""}>${x}</option>`).join("")}</select></div>
+<div class="meta">${n.pf?`<span>${esc(n.pf)}</span>`:""}${n.dc?`<span>📨 ${fm(pd(n.dc))}</span>`:""}${n.fu?`<span class="${due?"w":""}">⏰ ${due?"Follow up now":"Follow up "+fm(pd(n.fu))}</span>`:""}</div>${n.nt?`<p class="note">${esc(n.nt)}</p>`:""}</article>`}
+function netV(){const L=[...S.net].sort((a,b)=>(a.fu||"9")>(b.fu||"9")?1:-1);
+return`<div class="tools"><button class="btn" data-a="addn">+ Add contact</button></div>`+(L.length?`<div class="cards">${L.map(ncard).join("")}</div>`:'<div class="empty"><p style="font-size:34px;margin:0">🤝</p>No contacts yet. Referrals open more doors than applications.<br><br><button class="btn l" data-a="sample">Load sample data</button></div>')}
+const gsel=(n,a,v)=>`<select name="${n}"><option value=""></option>${a.map(x=>`<option${x==v?" selected":""}>${esc(x)}</option>`).join("")}</select>`,
+gi=(o,l,n,t="text",c="")=>`<label class="${c}">${l}<input name="${n}" type="${t}" value="${esc(o[n])}"></label>`;
+function frm(t,id,title,html){const f=$("#fm");f.dataset.id=id||"";f.dataset.t=t;f.innerHTML=`<h2 style="margin-top:0">${id?"Edit ":"Add "}${title}</h2><div class="f">${html}</div><div class="row">${id?'<button type="button" class="btn d" data-a="del">Delete</button>':""}<button type="button" class="btn l" data-a="cancel">Cancel</button><button class="btn">Save</button></div>`;$("#md").classList.add("on")}
+function formP(id){const p=S.prep.find(x=>x.id==id)||{co:"",ro:"",dt:"",rd:"HR Screen",md:"Online",nt:""};
+frm("p",id,"interview",gi(p,"Company *","co")+gi(p,"Role *","ro")+gi(p,"Interview date","dt","date")+`<label>Round${gsel("rd",PR,p.rd)}</label><label>Mode${gsel("md",MD,p.md)}</label><label class="full">Notes / questions to ask<textarea name="nt" style="min-height:60px">${esc(p.nt)}</textarea></label>`)}
+function formN(id){const n=S.net.find(x=>x.id==id)||{nm:"",rl:"",pf:"LinkedIn",st:"To Contact",dc:iso(D0()),fu:iso(add(D0(),7)),nt:""};
+frm("n",id,"contact",gi(n,"Name *","nm")+gi(n,"Company & role","rl")+`<label>Platform${gsel("pf",PF,n.pf)}</label><label>Status${gsel("st",NS,n.st)}</label>`+gi(n,"Date contacted","dc","date")+gi(n,"Follow up on","fu","date")+`<label class="full">Notes<textarea name="nt" style="min-height:60px">${esc(n.nt)}</textarea></label>`)}
+function render(){if($("#gate"))return;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==V));
+$("#main").innerHTML=(V!="setup"?ibar()+bbar():"")+(S.demo&&V!="setup"?'<div class="bn"><span>🧪 You’re viewing sample data.</span><button class="btn" data-a="unsample">Remove sample data</button></div>':"")+{dashboard:dash,tracker:trk,planner:plan,interviews:prepV,network:netV,setup:setup}[V]();if(V=="planner")bars()}
+function go(v){V=v;if(location.hash!="#"+v)location.hash=v;render();scrollTo(0,0)}
+function form(id){const j=S.jobs.find(x=>x.id==id)||{co:"",ti:"",lk:"",sr:"LinkedIn",ap:iso(D0()),st:"Applied",rs:S.resumes[0]?.n||"",iv:"",rd:"",ct:"",nt:""},
+sel=(n,a,v)=>`<select name="${n}"><option value=""></option>${a.map(x=>`<option${x==v?" selected":""}>${esc(x)}</option>`).join("")}</select>`,
+i=(l,n,t="text",c="")=>`<label class="${c}">${l}<input name="${n}" type="${t}" value="${esc(j[n])}"></label>`;
+$("#fm").dataset.id=id||"";$("#fm").dataset.t="j";
+$("#fm").innerHTML=`<h2 style="margin-top:0">${id?"Edit job":"Add job"}</h2><div class="f">${i("Company *","co")}${i("Job title *","ti")}${i("Job link","lk","url","full")}<label>Source${sel("sr",SRC,j.sr)}</label><label>Status${sel("st",ST,j.st)}</label>${i("Date applied","ap","date")}<label>Resume used${sel("rs",S.resumes.map(r=>r.n),j.rs)}</label><label>…or attach a resume PDF<input type="file" name="pdf" accept="application/pdf"></label>${i("Interview date","iv","date")}${i("Reach out after (days)","rd","number")}${i("Contact person","ct")}<label class="full">Notes<textarea name="nt" style="min-height:60px">${esc(j.nt)}</textarea></label></div>
+<div class="row">${id?'<button type="button" class="btn d" data-a="del">Delete</button>':""}<button type="button" class="btn l" data-a="cancel">Cancel</button><button class="btn">Save</button></div>`;
+$("#md").classList.add("on")}
+const COL={j:"jobs",p:"prep",n:"net"},REQ={j:["co","ti"],p:["co","ro"],n:["nm"]};
+$("#fm").onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target)),file=o.pdf,id=e.target.dataset.id,t=e.target.dataset.t||"j",arr=S[COL[t]];
+const bad=REQ[t].find(k=>!(o[k]||"").trim());if(bad){e.target[bad].focus();return}
+delete o.pdf;if(file&&file.size)o.rs=await attach(file);
+if(id){const it=arr.find(x=>x.id==id);Object.assign(it,o);delete it.demo}else arr.unshift({id:uid(),...(t=="p"?{c1:0,c2:0,c3:0,c4:0}:{}),...o});
+save();$("#md").classList.remove("on");render()};
+let armed="";
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a],[data-v]");if(e.target.id=="md"){$("#md").classList.remove("on");return}if(!t)return;
+if(t.dataset.a=="openres"){e.preventDefault();openRes(t.dataset.n);return}
+if(t.dataset.a=="closev"){closeV();return}
+if(t.dataset.a=="backup"){doBackup();return}
+if(t.dataset.a=="bklater"){S.bkSnooze=iso(D0());save();render();return}
+if(t.dataset.a=="install"){if(dip){dip.prompt();dip.userChoice.finally(()=>{dip=null;render()})}return}
+if(t.dataset.a=="goinst"){go("setup");return}
+if(t.dataset.a=="hideib"){try{localStorage.setItem("hub-ib","1")}catch(e){}render();return}
+if(t.dataset.a=="rmres"){if(armed!="rm"+t.dataset.i){armed="rm"+t.dataset.i;t.textContent="Sure?";return}armed="";const r=S.resumes.splice(+t.dataset.i,1)[0];idbDel(r.n).catch(()=>{});save();render();return}
+if(t.dataset.v)return go(t.dataset.v);const a=t.dataset.a;
+if(a=="add")form();else if(a=="edit")form(t.dataset.id);else if(a=="addp")formP();else if(a=="editp")formP(t.dataset.id);else if(a=="addn")formN();else if(a=="editn")formN(t.dataset.id);else if(a=="cancel")$("#md").classList.remove("on");
+else if(a=="del"){if(armed!="del"){armed="del";t.textContent="Tap again to confirm";return}armed="";{const t=$("#fm").dataset.t||"j";S[COL[t]]=S[COL[t]].filter(x=>x.id!=$("#fm").dataset.id)}save();$("#md").classList.remove("on");render()}
+else if(a=="sample"){sample();render()}
+else if(a=="unsample"){unsample();render()}
+else if(a=="clear"){if(armed!="clr"){armed="clr";t.textContent="Tap again to confirm";return}armed="";idbClear().catch(()=>{});S={jobs:[],resumes:[],days:7,wk:blankWk(),prep:[],net:[]};save();render()}
+else if(a=="saveset"){S.days=Math.max(1,Math.min(90,+$("#dd").value||7));save();t.textContent="Saved ✓";setTimeout(()=>t.textContent="Save setup",1500)}});
+document.addEventListener("change",e=>{const t=e.target;
+if(t.dataset.up!==undefined){replaceFile(+t.dataset.up,t.files[0]);return}if(t.id=="up"){addFiles(t.files);return}if(t.id=="rst"){restore(t.files[0]);t.value="";return}
+if(t.dataset.a=="ck"){S.prep.find(x=>x.id==t.dataset.id)[t.dataset.k]=+t.checked;save();render()}
+else if(t.dataset.a=="ns"){S.net.find(x=>x.id==t.dataset.id).st=t.value;save();render()}
+else if(t.dataset.a=="st"){S.jobs.find(x=>x.id==t.dataset.id).st=t.value;save();render()}
+else if(t.id=="fl"){fl=t.value;$("#list").innerHTML=list()}
+else if(t.dataset.w=="s"&&t.value){S.wk.s=iso(mon(pd(t.value)));save();render()}});
+document.addEventListener("input",e=>{const t=e.target;
+if(t.dataset.lk!==undefined){S.resumes[+t.dataset.lk].l=t.value;save();return}
+if(t.id=="q"){q=t.value;$("#list").innerHTML=list()}
+else if(t.dataset.p!==undefined){S.wk.d[t.dataset.p][t.dataset.f]=t.type=="checkbox"?+t.checked:t.value;save();bars()}
+else if(t.dataset.w&&t.dataset.w!="s"){S.wk[t.dataset.w]=t.type=="number"?+t.value:t.value;save();bars()}});
+addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VS.includes(v)&&v!=V){V=v;render()}});
+{const v=location.hash.slice(1);if(VS.includes(v))V=v}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function gate(){const g=document.createElement("div");g.id="gate";g.style.cssText="position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px";
+g.innerHTML='<div class="panel" style="max-width:360px;width:100%;text-align:center;padding:22px"><div style="font-size:40px">🔒</div><h2 style="margin:8px 0">Enter your access code</h2><p class="note">You’ll find it in your purchase guide.</p><input id="gc" placeholder="Access code" style="width:100%;margin:10px 0;text-align:center"><button class="btn" id="gb" style="width:100%">Unlock</button><p class="note" id="ge" style="color:#B5483A"></p></div>';
+document.body.appendChild(g);const ok=()=>{if($("#gc").value.trim().toLowerCase()==String(window.HUB_CODE).toLowerCase()){try{localStorage.setItem("hub-ok",window.HUB_CODE)}catch(e){}g.remove();render()}else $("#ge").textContent="That code isn’t right. Check your guide."};$("#gb").onclick=ok;$("#gc").onkeydown=e=>{if(e.key=="Enter")ok()}}
+let unlocked=!window.HUB_CODE;try{if(window.HUB_CODE&&localStorage.getItem("hub-ok")==window.HUB_CODE)unlocked=true}catch(e){}
+unlocked?render():gate();
+</script></body></html>
